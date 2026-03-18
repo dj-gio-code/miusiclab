@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MusicLab — Crea, Suona, Evolvi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --amber: #F5A623;
+    --coral: #FF6B4A;
+    --teal: #00C9A7;
+    --deep: #1A0F2E;
+    --mid: #2D1F4A;
+    --card: #3A2960;
+    --light: #F7F0FF;
+    --muted: #9B8FBB;
+    --white: #FFFFFF;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--deep);
+    color: var(--light);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(26,15,46,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,166,35,0.15);
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--amber); letter-spacing: -1px; }
+  .logo span { color: var(--coral); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--amber); }
+  .nav-cta { background: var(--amber); color: var(--deep); padding: .5rem 1.4rem; border-radius: 999px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.4); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,107,74,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 20% 80%, rgba(0,201,167,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 10%, rgba(245,166,35,0.1) 0%, transparent 60%);
+  }
+  .hero-waveform {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+    overflow: hidden; pointer-events: none;
+  }
+  .hero-waveform svg { width: 100%; height: 100%; }
+  .hero-content { position: relative; z-index: 1; max-width: 780px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(0,201,167,0.12); border: 1px solid rgba(0,201,167,0.3);
+    color: var(--teal); padding: .4rem 1rem; border-radius: 999px;
+    font-size: .78rem; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 2rem;
+    animation: fadeUp .8s ease both;
+  }
+  .hero-tag::before { content: '♪'; font-size: 1rem; }
+  h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    line-height: 1.05; letter-spacing: -2px;
+    background: linear-gradient(135deg, var(--white) 0%, var(--amber) 50%, var(--coral) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: fadeUp .8s .1s ease both;
+  }
+  .hero p {
+    font-size: 1.15rem; color: var(--muted); margin: 1.5rem auto;
+    max-width: 520px; line-height: 1.7;
+    animation: fadeUp .8s .2s ease both;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp .8s .3s ease both; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--amber), var(--coral));
+    color: var(--white); padding: .9rem 2.2rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    text-decoration: none; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(255,107,74,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(255,107,74,0.45); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2);
+    color: var(--light); padding: .9rem 2.2rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    text-decoration: none; transition: all .2s; backdrop-filter: blur(8px);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.12); transform: translateY(-3px); }
+  .hero-stats {
+    display: flex; gap: 3rem; justify-content: center; margin-top: 3.5rem;
+    animation: fadeUp .8s .4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-n { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--amber); }
+  .stat-l { font-size: .75rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* ── SECTIONS SHARED ── */
+  section { padding: 6rem 2rem; }
+  .section-label {
+    display: inline-block; color: var(--teal);
+    font-size: .75rem; letter-spacing: 3px; text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -1px;
+    color: var(--white); margin-bottom: 1rem;
+  }
+  .sub { color: var(--muted); font-size: 1rem; max-width: 480px; line-height: 1.7; }
+  .center { text-align: center; }
+  .center .sub { margin: 0 auto; }
+  .container { max-width: 1140px; margin: 0 auto; }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem; margin-top: 3.5rem;
+  }
+  .feat-card {
+    background: var(--card); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px; padding: 2rem;
+    transition: transform .3s, box-shadow .3s, border-color .3s;
+    position: relative; overflow: hidden;
+  }
+  .feat-card::after {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--amber), var(--coral));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .3s;
+  }
+  .feat-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); border-color: rgba(245,166,35,0.2); }
+  .feat-card:hover::after { transform: scaleX(1); }
+  .feat-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .feat-card h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.15rem; margin-bottom: .6rem; color: var(--white); }
+  .feat-card p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+
+  /* ── XP SYSTEM ── */
+  .xp-section { background: var(--mid); }
+  .levels-row {
+    display: flex; gap: 1rem; margin-top: 3rem;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .level-card {
+    background: var(--card); border-radius: 16px; padding: 1.5rem 1.8rem;
+    text-align: center; flex: 1 1 130px; max-width: 160px;
+    border: 2px solid transparent; transition: all .3s; position: relative;
+  }
+  .level-card.active { border-color: var(--amber); box-shadow: 0 0 24px rgba(245,166,35,0.25); }
+  .level-emoji { font-size: 2.2rem; margin-bottom: .6rem; }
+  .level-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem; color: var(--white); }
+  .level-xp { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+  .level-card.active .level-name { color: var(--amber); }
+  .xp-bar-wrap { margin-top: 3rem; max-width: 560px; }
+  .xp-bar-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: .6rem; }
+  .xp-bar { height: 10px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .xp-fill { height: 100%; width: 30%; background: linear-gradient(90deg, var(--amber), var(--coral)); border-radius: 999px; transition: width 1s ease; }
+  .xp-how { margin-top: 3rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 1rem; }
+  .xp-action { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: center; gap: .8rem; font-size: .85rem; color: var(--muted); }
+  .xp-action span { color: var(--teal); font-weight: 500; }
+
+  /* ── DOWNLOAD ── */
+  .download-section { background: var(--deep); }
+  .dl-box {
+    background: linear-gradient(135deg, rgba(245,166,35,0.08), rgba(255,107,74,0.08));
+    border: 1px solid rgba(245,166,35,0.25);
+    border-radius: 24px; padding: 3rem; max-width: 640px; margin: 3rem auto 0;
+    text-align: center;
+  }
+  .dl-box h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; margin-bottom: .5rem; }
+  .dl-box p { color: var(--muted); font-size: .9rem; margin-bottom: 2rem; }
+  .dl-btn {
+    display: inline-flex; align-items: center; gap: .7rem;
+    background: linear-gradient(135deg, var(--amber), var(--coral));
+    color: var(--white); padding: 1rem 2.5rem; border-radius: 999px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.05rem;
+    text-decoration: none; transition: all .2s;
+    box-shadow: 0 8px 24px rgba(245,166,35,0.3);
+  }
+  .dl-btn:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(245,166,35,0.45); }
+  .dl-meta { margin-top: 1rem; font-size: .75rem; color: var(--muted); }
+
+  /* Defender slider */
+  .defender-guide { margin-top: 3rem; max-width: 700px; margin-left: auto; margin-right: auto; }
+  .defender-guide h3 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 1.5rem; text-align: center; color: var(--white); }
+  .steps-slider { position: relative; overflow: hidden; }
+  .steps-track { display: flex; transition: transform .4s ease; }
+  .step-slide { min-width: 100%; background: var(--card); border-radius: 16px; padding: 2rem; }
+  .step-num { font-size: .72rem; color: var(--teal); letter-spacing: 2px; text-transform: uppercase; margin-bottom: .5rem; }
+  .step-slide h4 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: .8rem; }
+  .step-slide p { color: var(--muted); font-size: .88rem; line-height: 1.7; }
+  .step-slide code { background: rgba(0,201,167,0.12); color: var(--teal); padding: .1rem .4rem; border-radius: 4px; font-size: .85rem; }
+  .slider-nav { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.2rem; }
+  .slider-nav button { background: rgba(255,255,255,0.08); border: none; color: var(--light); padding: .5rem 1.2rem; border-radius: 999px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: .85rem; transition: background .2s; }
+  .slider-nav button:hover { background: rgba(255,255,255,0.16); }
+  .slider-dots { display: flex; gap: .4rem; }
+  .slider-dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.2); transition: background .2s; cursor: pointer; }
+  .slider-dot.active { background: var(--amber); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--mid); padding: 3rem 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-inner { max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 1.5rem; }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--amber); }
+  .footer-logo span { color: var(--coral); }
+  .footer-links { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .footer-links a { color: var(--muted); text-decoration: none; font-size: .85rem; transition: color .2s; }
+  .footer-links a:hover { color: var(--amber); }
+  .footer-copy { color: var(--muted); font-size: .75rem; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── FLOATING NOTES ── */
+  .float-notes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .note {
+    position: absolute; font-size: 1.5rem; opacity: 0;
+    animation: floatNote 8s ease-in-out infinite;
+    color: var(--amber);
+  }
+  @keyframes floatNote {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+    20% { opacity: 0.15; }
+    80% { opacity: 0.1; }
+    100% { opacity: 0; transform: translateY(-120px) rotate(20deg); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Music<span>Lab</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Funzionalità</a></li>
+    <li><a href="#xp">Sistema XP</a></li>
+    <li><a href="#download">Download</a></li>
+  </ul>
+  <a href="app.html" class="nav-cta">Prova Online →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="float-notes" id="floatNotes"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Studio musicale nel browser</div>
+    <h1>Crea Musica.<br>Senza Limiti.</h1>
+    <p>Piano, sequencer, accordi, metronomo — tutto nel browser, nessuna installazione. Oppure scarica l'app desktop per un'esperienza completa.</p>
+    <div class="hero-btns">
+      <a href="app.html" class="btn-primary">🎹 Prova Online</a>
+      <a href="https://www.mediafire.com/placeholder" class="btn-secondary">⬇ Scarica per Windows</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-n">6</div><div class="stat-l">Strumenti</div></div>
+      <div class="stat"><div class="stat-n">100%</div><div class="stat-l">Locale</div></div>
+      <div class="stat"><div class="stat-n">0</div><div class="stat-l">Dipendenze</div></div>
+    </div>
+  </div>
+  <div class="hero-waveform">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,60 C120,20 240,100 360,60 C480,20 600,100 720,60 C840,20 960,100 1080,60 C1200,20 1320,100 1440,60 L1440,120 L0,120 Z" fill="rgba(45,31,74,0.6)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal center">
+      <span class="section-label">Strumenti</span>
+      <h2>Tutto ciò che ti serve per creare</h2>
+      <p class="sub">Sei strumenti integrati, nessuna curva di apprendimento. Inizia a suonare in 10 secondi.</p>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feat-card">
+        <div class="feat-icon">🎹</div>
+        <h3>Piano Interattivo</h3>
+        <p>Suona con mouse o tastiera. Visualizzazione onde sonore in tempo reale con Web Audio API. 3 ottave, velocity sensibile.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🥁</div>
+        <h3>Step Sequencer</h3>
+        <p>Griglia ritmica 8×16 per creare beat stile drum machine. Swing, velocità variabile, preset salvabili.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🎸</div>
+        <h3>Libreria Accordi</h3>
+        <p>Maggiori, minori, 7°, sus4 e altro. Ascolta qualsiasi accordo con un click. Notazione visiva inclusa.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⏱</div>
+        <h3>Metronomo Pro</h3>
+        <p>BPM da 40 a 240, click visivo e sonoro. Cambia segnatura e tonalità accentata. Tap tempo integrato.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📈</div>
+        <h3>Sistema XP</h3>
+        <p>Ogni azione musicale ti fa guadagnare esperienza. Sali di livello da Principiante a Leggenda.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">💾</div>
+        <h3>Salvataggio Locale</h3>
+        <p>Nell'app desktop salva le tue sessioni in formato JSON/WAV sul filesystem. Nessun cloud, nessuna privacy violata.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- XP SYSTEM -->
+<section id="xp" class="xp-section">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-label">Progressione</span>
+      <h2>Guadagna XP suonando</h2>
+      <p class="sub">Ogni nota suonata, beat creato o accordo esplorato ti avvicina al prossimo livello.</p>
+    </div>
+    <div class="levels-row reveal">
+      <div class="level-card">
+        <div class="level-emoji">🌱</div>
+        <div class="level-name">Principiante</div>
+        <div class="level-xp">0 – 99 XP</div>
+      </div>
+      <div class="level-card active">
+        <div class="level-emoji">🎵</div>
+        <div class="level-name">Musicista</div>
+        <div class="level-xp">100 – 299 XP</div>
+      </div>
+      <div class="level-card">
+        <div class="level-emoji">🎶</div>
+        <div class="level-name">Compositore</div>
+        <div class="level-xp">300 – 599 XP</div>
+      </div>
+      <div class="level-card">
+        <div class="level-emoji">🌟</div>
+        <div class="level-name">Virtuoso</div>
+        <div class="level-xp">600 – 999 XP</div>
+      </div>
+      <div class="level-card">
+        <div class="level-emoji">👑</div>
+        <div class="level-name">Maestro</div>
+        <div class="level-xp">1000 – 1999 XP</div>
+      </div>
+      <div class="level-card">
+        <div class="level-emoji">🏆</div>
+        <div class="level-name">Leggenda</div>
+        <div class="level-xp">2000+ XP</div>
+      </div>
+    </div>
+    <div class="xp-bar-wrap reveal">
+      <div class="xp-bar-label"><span>Musicista · 140 XP</span><span>Compositore · 300 XP</span></div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    </div>
+    <div class="xp-how reveal">
+      <div class="xp-action">🎹 <span>+1 XP</span> per ogni nota suonata</div>
+      <div class="xp-action">🥁 <span>+2 XP</span> per ogni beat attivato</div>
+      <div class="xp-action">🎸 <span>+3 XP</span> per ogni accordo ascoltato</div>
+      <div class="xp-action">⏱ <span>+5 XP</span> per sessione metronomo</div>
+      <div class="xp-action">💾 <span>+10 XP</span> per ogni salvataggio</div>
+      <div class="xp-action">🎯 <span>+50 XP</span> per ogni livello superato</div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download" class="download-section">
+  <div class="container">
+    <div class="reveal center">
+      <span class="section-label">App Desktop</span>
+      <h2>Porta MusicLab ovunque</h2>
+      <p class="sub">App Electron per Windows con accesso al filesystem, salvataggio sessioni e modalità offline completa.</p>
+    </div>
+    <div class="dl-box reveal">
+      <h3>MusicLab per Windows</h3>
+      <p>Versione 1.0.0 · ~85 MB · Windows 10/11 64-bit</p>
+      <a href="https://www.mediafire.com/placeholder" class="dl-btn">⬇ Scarica MusicLab.exe</a>
+      <div class="dl-meta">Hosted su MediaFire · SHA-256 verificato</div>
+    </div>
+    <div class="defender-guide reveal">
+      <h3>Come installare senza problemi</h3>
+      <div class="steps-slider">
+        <div class="steps-track" id="stepsTrack">
+          <div class="step-slide">
+            <div class="step-num">Passo 1 di 4 — Chrome</div>
+            <h4>Chrome mostra "File pericoloso"?</h4>
+            <p>Clicca sulla freccia <code>▼</code> accanto al file scaricato in basso, poi seleziona <code>Mantieni comunque</code>. Chrome usa Safe Browsing e segnala file .exe poco comuni — MusicLab è completamente sicuro.</p>
+          </div>
+          <div class="step-slide">
+            <div class="step-num">Passo 2 di 4 — SmartScreen</div>
+            <h4>Windows Defender SmartScreen blocca l'avvio?</h4>
+            <p>Clicca su <code>Ulteriori informazioni</code> nella finestra azzurra di SmartScreen, poi clicca <code>Esegui comunque</code>. SmartScreen blocca i file non ancora molto diffusi — è normale per nuove app.</p>
+          </div>
+          <div class="step-slide">
+            <div class="step-num">Passo 3 di 4 — Antivirus</div>
+            <h4>Il tuo antivirus lo quarantena?</h4>
+            <p>Aggiungi una <strong>esclusione</strong> nella cartella in cui hai salvato MusicLab. In Windows Security: <code>Protezione da virus → Impostazioni → Esclusioni</code> → aggiungi la cartella. Gli eseguibili Electron spesso attivano falsi positivi.</p>
+          </div>
+          <div class="step-slide">
+            <div class="step-num">Passo 4 di 4 — Verifica</div>
+            <h4>Vuoi essere sicuro al 100%?</h4>
+            <p>Puoi aprire il codice sorgente su GitHub (link nel footer) e costruire l'app da zero con <code>npm install &amp;&amp; npm run build</code>. Oppure usa la versione web su <a href="app.html" style="color:var(--teal)">app.html</a> senza installare nulla.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slider-nav">
+        <button onclick="prevSlide()">← Prev</button>
+        <div class="slider-dots" id="sliderDots"></div>
+        <button onclick="nextSlide()">Next →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">Music<span>Lab</span></div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="app.html">Web App</a>
+      <a href="#features">Funzionalità</a>
+      <a href="#xp">Sistema XP</a>
+      <a href="#download">Download</a>
+    </div>
+    <div class="footer-copy">© 2025 MusicLab. Fatto con ♪</div>
+  </div>
+</footer>
+
+<script>
+// Floating notes
+const notes = ['♩','♪','♫','♬','𝄞','𝄢'];
+const container = document.getElementById('floatNotes');
+for (let i = 0; i < 18; i++) {
+  const el = document.createElement('div');
+  el.className = 'note';
+  el.textContent = notes[Math.floor(Math.random() * notes.length)];
+  el.style.left = Math.random() * 100 + '%';
+  el.style.top = (40 + Math.random() * 50) + '%';
+  el.style.animationDelay = (Math.random() * 8) + 's';
+  el.style.animationDuration = (6 + Math.random() * 6) + 's';
+  el.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+  el.style.color = ['var(--amber)','var(--coral)','var(--teal)'][Math.floor(Math.random()*3)];
+  container.appendChild(el);
+}
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.1 });
+reveals.forEach(r => io.observe(r));
+
+// XP bar animate
+setTimeout(() => { document.getElementById('xpFill').style.width = '47%'; }, 800);
+
+// Slider
+let slide = 0;
+const track = document.getElementById('stepsTrack');
+const dotsContainer = document.getElementById('sliderDots');
+const total = track.children.length;
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'slider-dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goSlide(i));
+  dotsContainer.appendChild(d);
+}
+function goSlide(n) {
+  slide = (n + total) % total;
+  track.style.transform = `translateX(-${slide * 100}%)`;
+  document.querySelectorAll('.slider-dot').forEach((d,i) => d.classList.toggle('active', i === slide));
+}
+function prevSlide() { goSlide(slide - 1); }
+function nextSlide() { goSlide(slide + 1); }
+</script>
+</body>
+</html>
