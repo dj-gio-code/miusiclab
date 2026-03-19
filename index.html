@@ -269,7 +269,7 @@
     <p>Piano, sequencer, accordi, metronomo — tutto nel browser, nessuna installazione. Oppure scarica l'app desktop per un'esperienza completa.</p>
     <div class="hero-btns">
       <a href="app.html" class="btn-primary">🎹 Prova Online</a>
-      <a href="https://www.mediafire.com/file/i51tgxzq7uhh4it/MusicLab+Setup+1.0.0.exe/file" class="btn-secondary">⬇ Scarica per Windows</a>
+      <a href="https://www.mediafire.com/file/i51tgxzq7uhh4it/MusicLab+Setup+1.0.0.exe/file" onclick="openDownload(event)" class="btn-secondary">⬇ Scarica per Windows</a>
     </div>
     <div class="hero-stats">
       <div class="stat"><div class="stat-n">6</div><div class="stat-l">Strumenti</div></div>
@@ -393,7 +393,7 @@
     <div class="dl-box reveal">
       <h3>MusicLab per Windows</h3>
       <p>Versione 1.0.0 · ~85 MB · Windows 10/11 64-bit</p>
-      <a href="https://www.mediafire.com/file/i51tgxzq7uhh4it/MusicLab+Setup+1.0.0.exe/file" class="dl-btn">⬇ Scarica MusicLab.exe</a>
+      <a href="https://www.mediafire.com/file/i51tgxzq7uhh4it/MusicLab+Setup+1.0.0.exe/file" onclick="openDownload(event)" class="dl-btn">⬇ Scarica MusicLab.exe</a>
       <div class="dl-meta">Hosted su MediaFire · SHA-256 verificato</div>
     </div>
     <div class="defender-guide reveal">
@@ -491,6 +491,13 @@ function goSlide(n) {
 }
 function prevSlide() { goSlide(slide - 1); }
 function nextSlide() { goSlide(slide + 1); }
+</script>
+<script>
+function openDownload(e) {
+  e.preventDefault();
+  const url = 'https://www.mediafire.com/file/i51tgxzq7uhh4it/MusicLab+Setup+1.0.0.exe/file';
+  window.open(url, 'MusicLab Download', 'width=700,height=500,resizable=yes,scrollbars=yes');
+}
 </script>
 </body>
 </html>
